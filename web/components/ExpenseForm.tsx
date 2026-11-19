@@ -43,8 +43,15 @@ export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: Expe
     setIsSubmitting(true);
     try {
       await onSubmit({ name, date, priceCents, categoryId });
+      if (!initial) {
+        setName("");
+        setDate(todayIso());
+        setPrice("");
+        setCategoryId(defaultCategoryId);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao salvar despesa");
+    } finally {
       setIsSubmitting(false);
     }
   };

@@ -10,8 +10,8 @@ interface CategoryFormProps {
   onSubmit: (input: CategoryInput) => Promise<void>;
 }
 
-export function CategoryForm({ initialName = "", submitLabel, onSubmit }: CategoryFormProps) {
-  const [name, setName] = useState(initialName);
+export function CategoryForm({ initialName, submitLabel, onSubmit }: CategoryFormProps) {
+  const [name, setName] = useState(initialName ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -22,8 +22,12 @@ export function CategoryForm({ initialName = "", submitLabel, onSubmit }: Catego
 
     try {
       await onSubmit({ name });
+      if (initialName === undefined) {
+        setName("");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao salvar categoria");
+    } finally {
       setIsSubmitting(false);
     }
   };

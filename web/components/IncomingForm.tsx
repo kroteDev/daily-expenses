@@ -33,8 +33,14 @@ export function IncomingForm({ initial, submitLabel, onSubmit }: IncomingFormPro
     setIsSubmitting(true);
     try {
       await onSubmit({ origin, date, amountCents });
+      if (!initial) {
+        setOrigin("");
+        setDate(todayIso());
+        setAmount("");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao salvar entrada");
+    } finally {
       setIsSubmitting(false);
     }
   };
