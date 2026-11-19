@@ -16,9 +16,14 @@ Full-stack personal finance app rebuilt from a legacy Rails 4 monolith into a mo
 
 - Rails 8.1.4, Ruby 3.4-slim in Docker, ActiveRecord, Devise + JWT (`devise-jwt`)
 - Next.js 16.4.2, React 19, TypeScript, Tailwind CSS 4, Recharts 3 (dashboard charts)
-- Prisma 7 in `web/prisma/` for type generation only — schema is introspected from the Rails DB;
-  the connection URL lives in `web/prisma.config.ts` (reads `DATABASE_URL`). No app code imports
-  `@prisma/client`; it is only a dev-time type source
+- Prisma 7 in `web/prisma/` as a dev-time introspection tool — the schema is pulled from the Rails DB
+  and used as the reference for writing the web DTOs. The connection URL lives in
+  `web/prisma.config.ts` (reads `DATABASE_URL`). No app code imports `@prisma/client`, so the web
+  talks to Rails only over HTTP. It stays because the schema snapshot and `cvf-prisma-dto-generator`
+  depend on it. Cost: it ships in the production web image via `node_modules` (see Next steps)
+- Decision record: Prisma was kept over removal during the `deepmerge-ts` audit fix. Removing it means
+  deleting `prisma`, `@prisma/client`, `prisma.config.ts`, the `db:*` scripts, and the Prisma lines in
+  this file and the README; the app itself doesn't change
 - PostgreSQL 17
 - Vitest for web unit tests, Minitest for the API
 
@@ -103,7 +108,7 @@ docker compose exec api bundle exec rails db:prepare
 | GET/PATCH/DELETE | `/categories/:id` | default "Sem categoria" cannot be deleted |
 | GET/POST | `/expenses` | paginated (50/page, max 100), `today`/`week`/`month`/`year` filters, `sort` |
 | GET/PATCH/DELETE | `/expenses/:id` | |
-| POST | `/expenses/import_csv` | multipart `file`, dedup by `import_hash` |
+| POST | `/expenses/import_csv` | multipart `file`, dedup by `import_hash`; returns `created`, `skipped`, `duplicates`, `categorized`, `uncategorized`, `new_merchants` (`[{ name, count }]`), `errors` |
 | GET/POST | `/incomings` | paginated, same period filters and `sort` |
 | GET/PATCH/DELETE | `/incomings/:id` | |
 | GET | `/dashboard` | `filter=today\|week\|month\|year`; totals by category and by date |
@@ -143,6 +148,9 @@ Pages under `web/app/(app)/` share an auth gate and nav. Data access goes throug
 - **Category:** user-owned, default "Sem categoria" on signup (plus 11 seeded categories)
 - **Expense:** user-owned, belongs to category, `price_cents`, `date`, `import_hash` (partial unique index per user)
 - **Incoming:** user-owned, `amount_cents`, `date`, `origin`
+- **MerchantRule:** user-owned, maps a normalized merchant key (`MerchantKey`) to a category. Learned when an
+  expense's category changes to a real one (never from "Sem categoria"). Used by CSV import to categorize
+  rows. Deleted with its category
 
 ## Current status
 
@@ -150,9 +158,11 @@ Pages under `web/app/(app)/` share an auth gate and nav. Data access goes throug
 - ✅ CRUD endpoints for categories, expenses, incomings (ownership scoped, 404 across users)
 - ✅ Pagination (50/page, `meta` envelope) with `(user_id, date)` indexes
 - ✅ CSV import endpoint (dedup, skip rules) and web import page
+- ✅ Merchant rules: learned from category edits, applied on CSV import, with backfill and recategorize tasks
+  (`api/lib/tasks/merchant_rules.rake`)
 - ✅ Next.js web app: auth gate/nav, CRUD pages, period filters, dashboard charts
 - ✅ Password policy on signup (API + web form)
-- ✅ Tests: 69 API tests / 172 assertions, 60 web tests across 15 files; `tsc`, `eslint`, `next build` clean
+- ✅ Tests: 89 API tests / 212 assertions, 61 web tests across 15 files; `tsc`, `eslint`, `next build` clean
 - ✅ Prisma 7 schema introspected from the Rails DB, `npm audit` clean (CI gates on high advisories)
 - ✅ CI/CD: tests on PR, deploy on push to `main`
 - ✅ Production images (`Dockerfile.prod`), `docker-compose.prod.yml`, Nginx config
@@ -160,7 +170,8 @@ Pages under `web/app/(app)/` share an auth gate and nav. Data access goes throug
 ## Next steps
 
 1. Backups for the Postgres volume (`daily_expenses_postgres_data`)
-2. Strip dev dependencies from the production web image (~160 MB of Prisma packages)
+2. Strip dev dependencies from the production web image (~160 MB of Prisma packages; `npm prune --omit=dev`
+   needs a check that `next.config.ts` still loads at runtime)
 3. Password reset flow (must enforce the password policy)
 4. JWT refresh and the `node_modules` ownership fix in the dev Dockerfile
 5. More API tests around CSV import edge cases
@@ -259,3 +270,10 @@ so this existing account still signs in.
 - `NEXT_PUBLIC_API_URL` is inlined at build time, so it is passed as a build arg from `.env`
 - `ALLOWED_HOSTS` and `CORS_ORIGINS` control Rails host authorization and CORS
 - Rails owns migrations; the deploy runs `db:prepare` on every release
+- Merchant rules need a one-time backfill on production after the release that adds them. The deploy
+  does not run it:
+  ```bash
+  docker compose -f docker-compose.prod.yml run --rm api bin/rails merchant_rules:backfill
+  docker compose -f docker-compose.prod.yml run --rm api bin/rails merchant_rules:recategorize
+  ```
+  Both are idempotent and safe to re-run

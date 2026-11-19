@@ -42,6 +42,8 @@ Usuário de teste no banco de desenvolvimento: `test@example.com` / `password123
 - Filtros de período (hoje, semana, mês, ano) nas listas
 - Dashboard com gráficos por categoria e por data
 - Importação de despesas por CSV, com deduplicação e resumo do resultado
+- Categorização automática: ao corrigir a categoria de um lugar, as próximas importações usam a mesma
+  categoria para ele; o resumo mostra quantas despesas foram categorizadas e quais lugares são novos
 
 ## Estrutura
 
@@ -80,6 +82,14 @@ docker compose exec web npm run db:generate
 ```
 
 Não edite `web/prisma/schema.prisma` à mão: rode `db:pull` depois de cada migração do Rails.
+
+O Prisma não é usado pela aplicação em tempo de execução: o web fala com o Rails só por HTTP. Ele
+fica como ferramenta de desenvolvimento, porque o `schema.prisma` serve de referência para os DTOs
+do web. Se for removido, apague `prisma`, `@prisma/client`, `web/prisma.config.ts`, os scripts
+`db:pull`/`db:generate` e esta seção.
+
+Ele também entra na imagem de produção do web (cerca de 160 MB), via `node_modules`. Isso é um
+item pendente, não uma necessidade do app.
 
 ## Deploy
 
