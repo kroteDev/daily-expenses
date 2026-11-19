@@ -10,6 +10,7 @@ class User < ApplicationRecord
 
   has_many :categories, dependent: :destroy
   has_many :expenses, dependent: :destroy
+  has_many :merchant_rules, dependent: :destroy
   has_many :incomings, dependent: :destroy
 
   before_validation :set_jti, on: :create, if: -> { jti.blank? }

@@ -83,6 +83,42 @@ class CsvImportServiceTest < ActiveSupport::TestCase
     assert @user.expenses.exists?(name: "PG *EXEMPLO B", price_cents: 19800)
   end
 
+  test "categorizes rows using the category learned for the same merchant" do
+    food = @user.categories.create!(name: "Alimentação")
+    @user.expenses.create!(name: "PG *ITALIANO FACIL ITF", date: Date.today, price_cents: 3983, category: food)
+
+    result = import(build_csv([row(description: "PG *ITALIANO FACIL ITF", amount: "19.80", date: "10/11/2026")]))
+
+    assert_equal 1, result[:created]
+    assert_equal 1, result[:categorized]
+    assert_equal 0, result[:uncategorized]
+    assert_equal food, @user.expenses.find_by!(name: "PG *ITALIANO FACIL ITF", price_cents: 1980).category
+  end
+
+  test "reports uncategorized rows and new merchants grouped by key" do
+    result = import(build_csv([
+      row(description: "FIO CRUZ", amount: "10.00"),
+      row(description: "FIO CRUZ", amount: "11.00"),
+      row(description: "WPS*MERCADO X 2", amount: "12.00")
+    ]))
+
+    assert_equal 3, result[:created]
+    assert_equal 0, result[:categorized]
+    assert_equal 3, result[:uncategorized]
+    assert_equal [{ name: "FIO CRUZ", count: 2 }, { name: "MERCADO X", count: 1 }], result[:new_merchants]
+  end
+
+  test "does not list learned merchants as new" do
+    food = @user.categories.create!(name: "Alimentação")
+    @user.expenses.create!(name: "FIO CRUZ", date: Date.today, price_cents: 1200, category: food)
+
+    result = import(build_csv([row(description: "PG *FIO CRUZ", amount: "13.00", date: "10/11/2026")]))
+
+    assert_equal 1, result[:categorized]
+    assert_equal 0, result[:uncategorized]
+    assert_empty result[:new_merchants]
+  end
+
   private
 
   def parse_amount(value)

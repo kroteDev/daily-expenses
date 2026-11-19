@@ -13,10 +13,12 @@ class Api::V1::ExpensesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     data = JSON.parse(response.body)["data"]
-    assert_equal %w[created duplicates errors skipped], data.keys.sort
+    assert_equal %w[categorized created duplicates errors new_merchants skipped uncategorized], data.keys.sort
     assert_equal 2, data["created"]
     assert_equal 1, data["duplicates"]
     assert_equal 3, data["skipped"]
+    assert_equal 2, data["uncategorized"]
+    assert_equal 0, data["categorized"]
     assert users(:one).expenses.exists?(name: "PG *EXEMPLO A", price_cents: 3983)
   end
 

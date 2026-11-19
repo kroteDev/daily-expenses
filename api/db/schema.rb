@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_130603) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -49,6 +49,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_130603) do
     t.index ["user_id"], name: "index_incomings_on_user_id"
   end
 
+  create_table "merchant_rules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.uuid "category_id", null: false
+    t.string "merchant_key", null: false
+    t.string "source", default: "learned", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_merchant_rules_on_category_id"
+    t.index ["user_id", "merchant_key"], name: "index_merchant_rules_on_user_id_and_merchant_key", unique: true
+    t.index ["user_id"], name: "index_merchant_rules_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -68,4 +80,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_130603) do
   add_foreign_key "expenses", "categories"
   add_foreign_key "expenses", "users"
   add_foreign_key "incomings", "users"
+  add_foreign_key "merchant_rules", "categories"
+  add_foreign_key "merchant_rules", "users"
 end

@@ -3,7 +3,15 @@ import type { IExpenseRepository } from "@/domain/repositories/IExpenseRepositor
 import type { TokenStore } from "@/infrastructure/auth/tokenStore";
 import { importExpensesCsv } from "@/usecases/expense";
 
-const result = { created: 2, skipped: 1, duplicates: 0, errors: [] };
+const result = {
+  created: 2,
+  skipped: 1,
+  duplicates: 0,
+  categorized: 1,
+  uncategorized: 1,
+  newMerchants: [{ name: "FIO CRUZ", count: 1 }],
+  errors: [],
+};
 
 function makeStore(token: string | null = "jwt"): TokenStore {
   return {

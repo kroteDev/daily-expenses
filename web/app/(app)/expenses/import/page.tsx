@@ -83,6 +83,27 @@ export default function ImportExpensesPage() {
               </div>
             </dl>
 
+            <div className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700">
+              <p>
+                <span className="font-medium">{result.categorized}</span> categorizadas pelos lugares já conhecidos,{" "}
+                <span className="font-medium">{result.uncategorized}</span> sem categoria.
+              </p>
+            </div>
+
+            {result.newMerchants.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Lugares novos (revise as categorias em Despesas):</p>
+                <ul className="divide-y divide-zinc-200 text-sm">
+                  {result.newMerchants.map((merchant) => (
+                    <li key={merchant.name} className="flex justify-between py-1">
+                      <span>{merchant.name}</span>
+                      <span className="text-zinc-600">{merchant.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {result.errors.length > 0 && (
               <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
                 <p className="font-medium">Erros:</p>

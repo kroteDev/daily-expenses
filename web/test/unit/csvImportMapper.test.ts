@@ -8,6 +8,9 @@ describe("rawToCsvImportResult", () => {
       created: 86,
       skipped: 4,
       duplicates: 1,
+      categorized: 0,
+      uncategorized: 86,
+      new_merchants: [],
       errors: ["Invalid date: 31/13/2026"],
     };
 
@@ -15,7 +18,24 @@ describe("rawToCsvImportResult", () => {
       created: 86,
       skipped: 4,
       duplicates: 1,
+      categorized: 0,
+      uncategorized: 86,
+      newMerchants: [],
       errors: ["Invalid date: 31/13/2026"],
     });
+  });
+
+  it("maps new merchants from snake_case to camelCase", () => {
+    const raw: RawCsvImportResultDto = {
+      created: 3,
+      skipped: 0,
+      duplicates: 0,
+      categorized: 1,
+      uncategorized: 2,
+      new_merchants: [{ name: "FIO CRUZ", count: 2 }],
+      errors: [],
+    };
+
+    expect(rawToCsvImportResult(raw).newMerchants).toEqual([{ name: "FIO CRUZ", count: 2 }]);
   });
 });

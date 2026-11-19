@@ -6,6 +6,12 @@ export function rawToCsvImportResult(raw: RawCsvImportResultDto): CsvImportResul
     created: raw.created,
     skipped: raw.skipped,
     duplicates: raw.duplicates,
+    categorized: raw.categorized,
+    uncategorized: raw.uncategorized,
+    newMerchants: raw.new_merchants.map((merchant) => ({
+      name: merchant.name,
+      count: merchant.count,
+    })),
     errors: raw.errors,
   };
 }
