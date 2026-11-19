@@ -15,6 +15,8 @@ Full-stack personal finance app rebuilt from a legacy Rails 4 monolith into a mo
 ## Stack
 
 - Rails 8.1.4, Ruby 3.4-slim in Docker, ActiveRecord, Devise + JWT (`devise-jwt`)
+- Node 26 (LTS) for the web: `node:26-alpine` in `web/Dockerfile` and `web/Dockerfile.prod`, `node-version: 26` in CI,
+  `@types/node` ^26. Vitest 5 and Prisma 7 both support it
 - Next.js 16.4.6 (pinned exactly; `experimental.agentUpgrade: "security"` in `web/next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Recharts 3 (dashboard charts)
 - Prisma 7 in `web/prisma/` as a dev-time introspection tool — the schema is pulled from the Rails DB
   and used as the reference for writing the web DTOs. The connection URL lives in
