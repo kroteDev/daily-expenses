@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    agentUpgrade: "security",
     // Fully client-side app (JWT in localStorage): protected pages render
     // behind AuthGate and drop from prerendering, so instant-navigation
     // validation only produces warnings. Segments can still opt in

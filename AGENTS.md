@@ -15,12 +15,14 @@ Full-stack personal finance app rebuilt from a legacy Rails 4 monolith into a mo
 ## Stack
 
 - Rails 8.1.4, Ruby 3.4-slim in Docker, ActiveRecord, Devise + JWT (`devise-jwt`)
-- Next.js 16.4.2, React 19, TypeScript, Tailwind CSS 4, Recharts 3 (dashboard charts)
+- Next.js 16.4.6 (pinned exactly; `experimental.agentUpgrade: "security"` in `web/next.config.ts`), React 19, TypeScript, Tailwind CSS 4, Recharts 3 (dashboard charts)
 - Prisma 7 in `web/prisma/` as a dev-time introspection tool — the schema is pulled from the Rails DB
   and used as the reference for writing the web DTOs. The connection URL lives in
   `web/prisma.config.ts` (reads `DATABASE_URL`). No app code imports `@prisma/client`, so the web
   talks to Rails only over HTTP. It stays because the schema snapshot and `cvf-prisma-dto-generator`
   depend on it. Cost: it ships in the production web image via `node_modules` (see Next steps)
+- `web/package.json` overrides `effect` to 3.22.5: `@prisma/config` pins 3.20.0, which has a high ReDoS
+  advisory. npm's suggested fix downgrades Prisma to 6.12, so don't run `npm audit fix --force`
 - Decision record: Prisma was kept over removal during the `deepmerge-ts` audit fix. Removing it means
   deleting `prisma`, `@prisma/client`, `prisma.config.ts`, the `db:*` scripts, and the Prisma lines in
   this file and the README; the app itself doesn't change
