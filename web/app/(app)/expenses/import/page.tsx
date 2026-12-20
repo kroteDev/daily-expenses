@@ -52,14 +52,14 @@ export default function ImportExpensesPage() {
               accept=".csv,text/csv"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               required
-              className="mt-1 block w-full text-sm"
+              className="mt-1 block w-full text-sm border-sky-400 border-2 rounded-sm px-6 py-2 cursor-pointer"
             />
           </div>
 
           <button
             type="submit"
             disabled={!file || isSubmitting}
-            className="rounded-full bg-zinc-900 px-6 py-2 text-white hover:bg-zinc-800 disabled:opacity-50"
+            className="rounded-full bg-sky-700 px-6 py-2 text-white hover:bg-sky-900 disabled:opacity-50 hover:underline cursor-pointer"
           >
             {isSubmitting ? "Importando..." : "Importar"}
           </button>

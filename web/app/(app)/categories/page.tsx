@@ -52,7 +52,7 @@ export default function CategoriesPage() {
           <h1 className="text-2xl font-bold">Categorias</h1>
           <Link
             href="/categories/new"
-            className="rounded-full bg-zinc-900 px-6 py-2 text-white hover:bg-zinc-800"
+            className="rounded-full bg-sky-700 px-6 py-2 text-white hover:bg-sky-800"
           >
             Nova categoria
           </Link>

@@ -28,7 +28,7 @@ export function PeriodFilter({ value, onChange, options = PERIOD_OPTIONS }: Peri
             onClick={() => onChange(option.value)}
             className={
               isActive
-                ? "rounded-full bg-zinc-900 px-4 py-1.5 text-sm text-white"
+                ? "rounded-full bg-sky-700 px-4 py-1.5 text-sm text-white"
                 : "rounded-full border border-zinc-300 px-4 py-1.5 text-sm hover:bg-zinc-100"
             }
           >

@@ -13,7 +13,7 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/signin"
-            className="rounded-full bg-zinc-900 px-6 py-3 text-white hover:bg-zinc-800 transition-colors"
+            className="rounded-full bg-sky-700 px-6 py-3 text-white hover:bg-sky-800 transition-colors"
           >
             Entrar
           </Link>

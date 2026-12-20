@@ -99,7 +99,7 @@ export function IncomingForm({ initial, submitLabel, onSubmit }: IncomingFormPro
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-zinc-900 px-6 py-3 text-white hover:bg-zinc-800 disabled:opacity-50 transition-colors"
+          className="rounded-full bg-sky-700 px-6 py-3 text-white hover:bg-sky-800 disabled:opacity-50 transition-colors"
         >
           {isSubmitting ? "Salvando..." : submitLabel}
         </button>

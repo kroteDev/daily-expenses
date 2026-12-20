@@ -119,7 +119,7 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-full bg-zinc-900 px-6 py-3 text-white hover:bg-zinc-800 disabled:opacity-50 transition-colors"
+            className="w-full rounded-full bg-sky-700 px-6 py-3 text-white hover:bg-sky-800 disabled:opacity-50 transition-colors"
           >
             {isSubmitting ? "Criando..." : "Criar conta"}
           </button>

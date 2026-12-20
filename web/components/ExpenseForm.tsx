@@ -129,7 +129,7 @@ export function ExpenseForm({ categories, initial, submitLabel, onSubmit }: Expe
         <button
           type="submit"
           disabled={isSubmitting || categoryId === ""}
-          className="rounded-full bg-zinc-900 px-6 py-3 text-white hover:bg-zinc-800 disabled:opacity-50 transition-colors"
+          className="rounded-full bg-sky-700 px-6 py-3 text-white hover:bg-sky-800 disabled:opacity-50 transition-colors cursor-pointer"
         >
           {isSubmitting ? "Salvando..." : submitLabel}
         </button>

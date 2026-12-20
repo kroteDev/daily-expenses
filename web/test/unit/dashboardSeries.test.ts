@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { toCategorySeries, toDateSeries } from "@/lib/dashboard";
+import { getCategoryColor, toCategorySeries, toDateSeries } from "@/lib/dashboard";
+
+describe("getCategoryColor", () => {
+  it("returns a stable color for the same category regardless of casing or surrounding spaces", () => {
+    expect(getCategoryColor("Mercado")).toBe(getCategoryColor(" mercado "));
+  });
+
+  it("returns different colors for different categories", () => {
+    expect(getCategoryColor("Mercado")).not.toBe(getCategoryColor("Lazer"));
+  });
+
+  it("returns an HSL color", () => {
+    expect(getCategoryColor("Transporte")).toMatch(/^hsl\(\d+ 68% 42%\)$/);
+  });
+});
 
 describe("toCategorySeries", () => {
   it("sorts categories by amount, highest first", () => {

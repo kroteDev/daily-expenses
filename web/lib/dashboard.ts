@@ -3,6 +3,15 @@ export interface ChartPoint {
   cents: number;
 }
 
+export function getCategoryColor(label: string): string {
+  let hash = 0;
+  for (const character of label.trim().toLowerCase()) {
+    hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
+  }
+
+  return `hsl(${hash % 360} 68% 42%)`;
+}
+
 export function toCategorySeries(byCategory: Record<string, number>): ChartPoint[] {
   return Object.entries(byCategory)
     .map(([label, cents]) => ({ label, cents }))

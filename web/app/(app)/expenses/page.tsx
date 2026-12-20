@@ -92,7 +92,7 @@ export default function ExpensesPage() {
             </Link>
             <Link
               href="/expenses/new"
-              className="rounded-full bg-zinc-900 px-6 py-2 text-white hover:bg-zinc-800"
+              className="rounded-full bg-sky-700 px-6 py-2 text-white hover:bg-sky-800"
             >
               Nova despesa
             </Link>

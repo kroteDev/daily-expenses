@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "@/components/AuthProvider";
 import { PERIOD_OPTIONS, PeriodFilter } from "@/components/PeriodFilter";
 import type { DashboardSummary } from "@/domain/entities/Dashboard";
 import type { Period } from "@/domain/repositories/ListOptions";
 import { formatIsoDate } from "@/lib/date";
-import { toCategorySeries, toDateSeries } from "@/lib/dashboard";
+import { getCategoryColor, toCategorySeries, toDateSeries } from "@/lib/dashboard";
 import { formatCents } from "@/lib/money";
 import { getDashboardRepository, getTokenStore } from "@/infrastructure/api/client";
 import { getDashboard } from "@/usecases/dashboard";
@@ -74,7 +74,7 @@ export default function DashboardPage() {
             <p className="text-red-600">{error}</p>
             <button
               onClick={() => signOut()}
-              className="rounded-full bg-zinc-900 px-6 py-2 text-white"
+              className="rounded-full bg-sky-700 px-6 py-2 text-white"
             >
               Sair
             </button>
@@ -123,7 +123,11 @@ function CategoryChart({ series }: { series: ReturnType<typeof toCategorySeries>
             <XAxis type="number" hide />
             <YAxis type="category" dataKey="label" width={140} tickLine={false} axisLine={false} />
             <Tooltip formatter={(value) => formatCents(Number(value))} />
-            <Bar dataKey="cents" fill={BAR_COLOR} radius={[0, 4, 4, 0]} />
+            <Bar dataKey="cents" radius={[0, 4, 4, 0]}>
+              {series.map((point) => (
+                <Cell key={point.label} fill={getCategoryColor(point.label)} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       )}
