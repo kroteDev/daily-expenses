@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import { PeriodFilter } from "@/components/PeriodFilter";
@@ -11,12 +11,20 @@ import type { Period } from "@/domain/repositories/ListOptions";
 import { formatCents } from "@/lib/money";
 import { formatIsoDate } from "@/lib/date";
 import { getCategoryRepository, getExpenseRepository, getTokenStore } from "@/infrastructure/api/client";
+import { useListQueryParams } from "@/hooks/useListQueryParams";
 import { listCategories } from "@/usecases/category";
 import { deleteExpense, listExpenses } from "@/usecases/expense";
 
 export default function ExpensesPage() {
-  const [period, setPeriod] = useState<Period | undefined>(undefined);
-  const [page, setPage] = useState(1);
+  return (
+    <Suspense fallback={<ListLoading />}>
+      <ExpensesListPage />
+    </Suspense>
+  );
+}
+
+function ExpensesListPage() {
+  const { page, period, navigate } = useListQueryParams();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [categoryNames, setCategoryNames] = useState<Record<string, string>>({});
@@ -28,6 +36,7 @@ export default function ExpensesPage() {
     let ignore = false;
 
     const load = async () => {
+      setIsLoading(true);
       try {
         const [result, categories] = await Promise.all([
           listExpenses(getExpenseRepository(), getTokenStore(), { period, page }),
@@ -35,8 +44,9 @@ export default function ExpensesPage() {
         ]);
         if (ignore) return;
         setExpenses(result.items);
-        setMeta(result.meta);
-        setPage(result.meta.page);
+        const actualPage = result.meta.totalPages === 0 ? 1 : result.meta.page;
+        setMeta({ ...result.meta, page: actualPage });
+        if (actualPage !== page) navigate(actualPage, period, "replace");
         setCategoryNames(toNameMap(categories));
         setError(null);
       } catch (err) {
@@ -50,18 +60,7 @@ export default function ExpensesPage() {
     return () => {
       ignore = true;
     };
-  }, [period, page, reloadCount]);
-
-  const handlePeriodChange = (value: Period | undefined) => {
-    setIsLoading(true);
-    setPage(1);
-    setPeriod(value);
-  };
-
-  const handlePageChange = (value: number) => {
-    setIsLoading(true);
-    setPage(value);
-  };
+  }, [period, page, reloadCount, navigate]);
 
   const handleDelete = async (expense: Expense) => {
     if (!window.confirm(`Excluir a despesa "${expense.name}"?`)) return;
@@ -69,13 +68,25 @@ export default function ExpensesPage() {
       await deleteExpense(getExpenseRepository(), getTokenStore(), expense.id);
       setIsLoading(true);
       if (expenses.length === 1 && page > 1) {
-        setPage(page - 1);
+        navigate(page - 1, period);
       } else {
         setReloadCount((count) => count + 1);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao excluir despesa");
     }
+  };
+
+  const handlePeriodChange = (value: Period | undefined) => {
+    if (value === period && page === 1) return;
+    setIsLoading(true);
+    navigate(1, value);
+  };
+
+  const handlePageChange = (value: number) => {
+    if (value === page) return;
+    setIsLoading(true);
+    navigate(value, period);
   };
 
   return (
@@ -137,6 +148,16 @@ export default function ExpensesPage() {
 
           {meta && !isLoading && <Pagination meta={meta} onPageChange={handlePageChange} />}
         </div>
+      </div>
+    </main>
+  );
+}
+
+function ListLoading() {
+  return (
+    <main className="min-h-screen p-8">
+      <div className="max-w-4xl mx-auto">
+        <p>Carregando...</p>
       </div>
     </main>
   );

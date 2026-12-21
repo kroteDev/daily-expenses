@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { Pagination } from "@/components/Pagination";
 import { PeriodFilter } from "@/components/PeriodFilter";
@@ -9,12 +9,20 @@ import type { PaginationMeta } from "@/domain/entities/Pagination";
 import type { Period } from "@/domain/repositories/ListOptions";
 import { formatCents } from "@/lib/money";
 import { formatIsoDate } from "@/lib/date";
+import { useListQueryParams } from "@/hooks/useListQueryParams";
 import { getIncomingRepository, getTokenStore } from "@/infrastructure/api/client";
 import { deleteIncoming, listIncomings } from "@/usecases/incoming";
 
 export default function IncomingsPage() {
-  const [period, setPeriod] = useState<Period | undefined>(undefined);
-  const [page, setPage] = useState(1);
+  return (
+    <Suspense fallback={<ListLoading />}>
+      <IncomingsListPage />
+    </Suspense>
+  );
+}
+
+function IncomingsListPage() {
+  const { page, period, navigate } = useListQueryParams();
   const [incomings, setIncomings] = useState<Incoming[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,12 +33,14 @@ export default function IncomingsPage() {
     let ignore = false;
 
     const load = async () => {
+      setIsLoading(true);
       try {
         const result = await listIncomings(getIncomingRepository(), getTokenStore(), { period, page });
         if (ignore) return;
         setIncomings(result.items);
-        setMeta(result.meta);
-        setPage(result.meta.page);
+        const actualPage = result.meta.totalPages === 0 ? 1 : result.meta.page;
+        setMeta({ ...result.meta, page: actualPage });
+        if (actualPage !== page) navigate(actualPage, period, "replace");
         setError(null);
       } catch (err) {
         if (!ignore) setError(err instanceof Error ? err.message : "Falha ao carregar entradas");
@@ -43,18 +53,7 @@ export default function IncomingsPage() {
     return () => {
       ignore = true;
     };
-  }, [period, page, reloadCount]);
-
-  const handlePeriodChange = (value: Period | undefined) => {
-    setIsLoading(true);
-    setPage(1);
-    setPeriod(value);
-  };
-
-  const handlePageChange = (value: number) => {
-    setIsLoading(true);
-    setPage(value);
-  };
+  }, [period, page, reloadCount, navigate]);
 
   const handleDelete = async (incoming: Incoming) => {
     if (!window.confirm(`Excluir a entrada "${incoming.origin}"?`)) return;
@@ -62,13 +61,25 @@ export default function IncomingsPage() {
       await deleteIncoming(getIncomingRepository(), getTokenStore(), incoming.id);
       setIsLoading(true);
       if (incomings.length === 1 && page > 1) {
-        setPage(page - 1);
+        navigate(page - 1, period);
       } else {
         setReloadCount((count) => count + 1);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao excluir entrada");
     }
+  };
+
+  const handlePeriodChange = (value: Period | undefined) => {
+    if (value === period && page === 1) return;
+    setIsLoading(true);
+    navigate(1, value);
+  };
+
+  const handlePageChange = (value: number) => {
+    if (value === page) return;
+    setIsLoading(true);
+    navigate(value, period);
   };
 
   return (
@@ -120,6 +131,16 @@ export default function IncomingsPage() {
 
           {meta && !isLoading && <Pagination meta={meta} onPageChange={handlePageChange} />}
         </div>
+      </div>
+    </main>
+  );
+}
+
+function ListLoading() {
+  return (
+    <main className="min-h-screen p-8">
+      <div className="max-w-4xl mx-auto">
+        <p>Carregando...</p>
       </div>
     </main>
   );
